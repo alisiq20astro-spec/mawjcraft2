@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>❤️ Minecraft: The Quest For Mawj ❤️</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&family=Noto+Sans+Arabic:wght@400;700;900&display=swap');
+
+:root {
+  --red: #E63946;
+  --pink: #FF85A2;
+  --dark-pink: #c94b6a;
+  --white: #FFFFFF;
+  --mc-green: #5C9E31;
+  --mc-dark: #1a1a1a;
+  --mc-brown: #8B5E3C;
+  --mc-gray: #2d2d2d;
+  --mc-light: #f0f0f0;
+  --gold: #FFD700;
+  --sky: #87CEEB;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans Arabic', sans-serif;
+  background: #0a0a0a;
+  color: var(--white);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ===== PIXEL FONT ===== */
+.pixel { font-family: 'Press Start 2P', monospace; }
+.vt { font-family: 'VT323', monospace; font-size: 1.4em; }
+
+/* ===== LOADING SCREEN ===== */
+#loading-screen {
+  position: fixed; inset: 0;
+  background: #1a1a2e;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 9999;
+  transition: opacity 0.8s ease;
+}
+
+.mc-logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1.2rem, 4vw, 2.5rem);
+  color: var(--red);
+  text-shadow: 4px 4px 0 #7a0000, -2px -2px 0 #ff4444;
+  margin-bottom: 10px;
+  text-align: center;
+  animation: pulse 2s infinite;
+}
+
+.mc-subtitle {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.4rem, 1.5vw, 0.7rem);
+  color: var(--pink);
+  margin-bottom: 40px;
+  text-align: center;
+  opacity: 0.8;
+}
+
+.loading-bar-wrap {
+  width: min(400px, 90vw);
+  border: 3px solid #555;
+  background: #111;
+  height: 28px;
+  position: relative;
+  margin-bottom: 20px;
+  image-rendering: pixelated;
+}
+
+.loading-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--pink));
+  width: 0%;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 10px var(--red);
+}
+
+.loading-msg {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.35rem, 1.2vw, 0.6rem);
+  color: #aaa;
+  min-height: 20px;
+  text-align: center;
+}
+
+.enter-btn {
+  display: none;
+  margin-top: 30px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.5rem, 1.8vw, 0.9rem);
+  background: var(--red);
+  color: white;
+  border: none;
+  padding: 16px 32px;
+  cursor: pointer;
+  border-bottom: 4px solid #7a0000;
+  border-right: 4px solid #7a0000;
+  transition: all 0.1s;
+  animation: glow-btn 2s infinite;
+}
+
+.enter-btn:active {
+  border-bottom: 0; border-right: 0;
+  transform: translate(4px, 4px);
+}
+
+@keyframes glow-btn {
+  0%, 100% { box-shadow: 0 0 10px var(--red); }
+  50% { box-shadow: 0 0 25px var(--red), 0 0 50px var(--pink); }
+}
+
+/* ===== PIXEL HEARTS FLOATING ===== */
+.hearts-container {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 1;
+  overflow: hidden;
+}
+
+.floating-heart {
+  position: absolute;
+  bottom: -50px;
+  font-size: 1.5rem;
+  animation: float-up linear infinite;
+  opacity: 0;
+}
+
+@keyframes float-up {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+  100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+}
+
+/* ===== MAIN GAME ===== */
+#game-screen {
+  display: none;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #87CEEB 0%, #98D8C8 40%, #5C9E31 40%, #4a7c27 100%);
+  position: relative;
+}
+
+/* Sky with clouds */
+.sky-bg {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 100vh;
+  background: linear-gradient(180deg, #1a1a3e 0%, #2d2d5e 30%, #1a2a1a 100%);
+  z-index: 0;
+  overflow: hidden;
+}
+
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+/* ===== HUD ===== */
+#hud {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(10px);
+  border-bottom: 3px solid var(--red);
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hud-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.35rem, 1.5vw, 0.65rem);
+  color: var(--red);
+  flex: 1;
+  min-width: 120px;
+}
+
+.hud-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: var(--gold);
+  background: rgba(255,255,255,0.05);
+  padding: 4px 8px;
+  border: 1px solid #444;
+}
+
+.health-bar {
+  display: flex; gap: 2px;
+}
+
+.heart-icon {
+  font-size: 0.9rem;
+  transition: all 0.3s;
+}
+
+.xp-bar-wrap {
+  width: 80px; height: 8px;
+  background: #333; border: 1px solid #555;
+}
+
+.xp-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #00ff00, #88ff00);
+  transition: width 0.5s;
+}
+
+/* ===== MAIN CONTENT ===== */
+#main-content {
+  position: relative;
+  z-index: 10;
+  padding-top: 70px;
+  padding-bottom: 60px;
+}
+
+/* ===== HERO SECTION ===== */
+.hero-section {
+  text-align: center;
+  padding: 40px 20px;
+  position: relative;
+}
+
+.hero-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  color: var(--red);
+  text-shadow: 3px 3px 0 #7a0000;
+  margin-bottom: 10px;
+  animation: pulse 3s infinite;
+}
+
+.hero-sub {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.35rem, 1.2vw, 0.55rem);
+  color: var(--pink);
+  margin-bottom: 40px;
+}
+
+/* ===== PIXEL CHARACTERS ===== */
+.characters-display {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(20px, 5vw, 80px);
+  margin: 30px 0;
+  flex-wrap: wrap;
+}
+
+.character-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.character-name-tag {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  background: #000;
+  color: white;
+  padding: 3px 8px;
+  border: 2px solid #555;
+  white-space: nowrap;
+}
+
+/* SVG Minecraft Character */
+.mc-character {
+  image-rendering: pixelated;
+  animation: character-idle 1s steps(1) infinite;
+  filter: drop-shadow(0 4px 0 rgba(0,0,0,0.5));
+}
+
+@keyframes character-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.cat-character {
+  animation: cat-idle 1.5s ease-in-out infinite;
+}
+
+@keyframes cat-idle {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-6px) rotate(5deg); }
+}
+
+.cat-bubble {
+  background: rgba(0,0,0,0.8);
+  border: 2px solid var(--pink);
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  max-width: 150px;
+  text-align: center;
+  position: relative;
+  border-radius: 4px;
+  animation: bubble-appear 0.3s ease;
+}
+
+.cat-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--pink);
+}
+
+/* ===== SECTIONS ===== */
+.section {
+  max-width: 900px;
+  margin: 0 auto 40px;
+  padding: 0 16px;
+}
+
+.mc-panel {
+  background: rgba(0,0,0,0.75);
+  backdrop-filter: blur(8px);
+  border: 3px solid #444;
+  border-bottom: 3px solid #222;
+  border-right: 3px solid #222;
+  padding: 20px;
+  position: relative;
+}
+
+.mc-panel::before {
+  content: '';
+  position: absolute;
+  top: -3px; left: -3px; right: -3px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red), var(--pink), var(--red));
+}
+
+.section-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.5rem, 2vw, 0.85rem);
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+/* ===== QUEST TRACKER ===== */
+.quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quest-item {
+  background: rgba(255,255,255,0.05);
+  border: 2px solid #333;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+}
+
+.quest-item:hover {
+  background: rgba(230, 57, 70, 0.15);
+  border-color: var(--red);
+  transform: translateX(-4px);
+}
+
+.quest-item.completed {
+  border-color: var(--mc-green);
+  opacity: 0.7;
+}
+
+.quest-item.completed .quest-name {
+  text-decoration: line-through;
+  color: #888;
+}
+
+.quest-icon { font-size: 1.2rem; }
+.quest-name { flex: 1; color: #ddd; }
+.quest-status { color: var(--gold); }
+
+/* ===== TIMELINE ===== */
+.timeline {
+  position: relative;
+  padding-right: 20px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  right: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--red), var(--pink));
+}
+
+.timeline-item {
+  padding: 0 30px 30px 0;
+  position: relative;
+}
+
+.timeline-item::before {
+  content: '❤️';
+  position: absolute;
+  right: -12px;
+  top: 0;
+  font-size: 1.2rem;
+}
+
+.timeline-date {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.45rem;
+  color: var(--pink);
+  margin-bottom: 5px;
+}
+
+.timeline-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 5px;
+}
+
+.timeline-desc {
+  font-size: 0.85rem;
+  color: #aaa;
+  line-height: 1.6;
+}
+
+/* ===== ROSE GRID ===== */
+.rose-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.rose-card {
+  background: rgba(230, 57, 70, 0.1);
+  border: 2px solid #444;
+  padding: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.rose-card:hover, .rose-card.collected {
+  background: rgba(230, 57, 70, 0.3);
+  border-color: var(--red);
+  transform: scale(1.05);
+}
+
+.rose-card.collected {
+  animation: collect-pulse 0.5s ease;
+}
+
+@keyframes collect-pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1.05); }
+}
+
+.rose-emoji { font-size: 2rem; display: block; margin-bottom: 8px; }
+.rose-text { font-size: 0.8rem; color: #ddd; }
+
+/* ===== CLOCK PUZZLE ===== */
+.clock-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.pixel-clock {
+  width: min(200px, 60vw);
+  height: min(200px, 60vw);
+  background: radial-gradient(circle, #1a1a3e, #0a0a1e);
+  border: 4px solid #555;
+  border-radius: 50%;
+  position: relative;
+  box-shadow: 0 0 20px rgba(230, 57, 70, 0.3);
+}
+
+.clock-hand {
+  position: absolute;
+  bottom: 50%; left: 50%;
+  transform-origin: bottom center;
+  background: var(--red);
+  border-radius: 4px;
+}
+
+.hour-hand { width: 4px; height: 28%; margin-left: -2px; }
+.minute-hand { width: 3px; height: 38%; margin-left: -1.5px; background: var(--pink); }
+
+.clock-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px; height: 10px;
+  background: var(--red);
+  border-radius: 50%;
+}
+
+.clock-controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.mc-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  background: #333;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 3px solid #111;
+  transition: all 0.1s;
+}
+
+.mc-btn:active { border-bottom: 0; transform: translateY(3px); }
+.mc-btn.red { background: var(--red); border-bottom-color: #7a0000; }
+.mc-btn.green { background: var(--mc-green); border-bottom-color: #2d5018; }
+
+.clock-display {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1rem, 3vw, 1.8rem);
+  color: var(--red);
+  text-shadow: 0 0 10px var(--red);
+  background: #0a0a0a;
+  padding: 10px 20px;
+  border: 2px solid #333;
+  min-width: 160px;
+  text-align: center;
+}
+
+/* ===== MEMORY CHESTS ===== */
+.chests-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.chest {
+  background: linear-gradient(180deg, #8B5E3C, #6B4423);
+  border: 3px solid #4a2f15;
+  border-top: 3px solid #a87040;
+  padding: 20px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+}
+
+.chest:hover:not(.opened) {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 0 #4a2f15, 0 0 20px rgba(255,215,0,0.3);
+}
+
+.chest-lid {
+  font-size: 2.5rem;
+  display: block;
+  margin-bottom: 8px;
+  transition: transform 0.5s;
+}
+
+.chest.opened .chest-lid { transform: rotate(-30deg) translateY(-10px); }
+
+.chest-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.4rem;
+  color: var(--gold);
+}
+
+.chest-content {
+  display: none;
+  position: absolute;
+  bottom: 110%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.95);
+  border: 2px solid var(--gold);
+  padding: 12px;
+  min-width: 180px;
+  font-size: 0.85rem;
+  text-align: center;
+  color: #ddd;
+  z-index: 50;
+  animation: pop-in 0.3s ease;
+}
+
+.chest.opened .chest-content { display: block; }
+
+@keyframes pop-in {
+  from { transform: translateX(-50%) scale(0.5); opacity: 0; }
+  to { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* ===== PRAYER SHRINE ===== */
+.shrine {
+  text-align: center;
+  padding: 30px;
+  background: radial-gradient(ellipse, rgba(230,57,70,0.15) 0%, transparent 70%);
+  border: 2px solid rgba(230,57,70,0.3);
+  position: relative;
+}
+
+.shrine-text {
+  font-size: 1.1rem;
+  line-height: 2;
+  color: #f0f0f0;
+  font-style: italic;
+  direction: rtl;
+}
+
+.shrine-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(255,133,162,0.1), transparent);
+  border-radius: 50%;
+  animation: shrine-pulse 3s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes shrine-pulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+  50% { transform: translate(-50%, -50%) scale(1.5); opacity: 1; }
+}
+
+/* ===== FUTURE PORTALS ===== */
+.portals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 20px;
+}
+
+.portal {
+  background: linear-gradient(135deg, rgba(100, 50, 200, 0.3), rgba(50, 100, 200, 0.3));
+  border: 3px solid rgba(150, 100, 255, 0.5);
+  padding: 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.portal::before {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  background: conic-gradient(from 0deg, transparent, rgba(150,100,255,0.3), transparent);
+  animation: portal-spin 4s linear infinite;
+}
+
+@keyframes portal-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.portal:hover {
+  border-color: var(--pink);
+  transform: scale(1.05);
+}
+
+.portal-emoji { font-size: 2.5rem; position: relative; z-index: 1; display: block; margin-bottom: 10px; }
+.portal-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.55rem;
+  color: var(--white);
+  position: relative; z-index: 1;
+  margin-bottom: 8px;
+}
+.portal-dream { font-size: 0.85rem; color: var(--pink); position: relative; z-index: 1; }
+
+/* ===== BIRTHDAY COUNTDOWN ===== */
+.countdown-wrap {
+  text-align: center;
+}
+
+.countdown-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(0.5rem, 2vw, 0.8rem);
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+
+.countdown-grid {
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 20px);
+  flex-wrap: wrap;
+}
+
+.countdown-unit {
+  background: rgba(230, 57, 70, 0.2);
+  border: 3px solid var(--red);
+  padding: 16px 12px;
+  min-width: 70px;
+  text-align: center;
+}
+
+.countdown-num {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1rem, 3vw, 2rem);
+  color: var(--red);
+  display: block;
+  text-shadow: 0 0 10px var(--red);
+}
+
+.countdown-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.35rem;
+  color: #aaa;
+  margin-top: 5px;
+  display: block;
+}
+
+/* ===== DRAGON BOSS ===== */
+.dragon-arena {
+  text-align: center;
+  position: relative;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.dragon-emoji {
+  font-size: clamp(4rem, 10vw, 7rem);
+  animation: dragon-fly 3s ease-in-out infinite;
+  cursor: pointer;
+  display: block;
+  filter: drop-shadow(0 0 20px rgba(200, 50, 50, 0.5));
+  transition: filter 0.3s;
+  user-select: none;
+}
+
+.dragon-emoji:hover { filter: drop-shadow(0 0 30px rgba(255, 100, 100, 0.8)); }
+
+@keyframes dragon-fly {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50% { transform: translateY(-20px) rotate(5deg); }
+}
+
+.dragon-hp-wrap {
+  width: min(300px, 90vw);
+}
+
+.dragon-hp-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: var(--red);
+  text-align: center;
+  margin-bottom: 5px;
+}
+
+.dragon-hp-bar-bg {
+  height: 20px;
+  background: #333;
+  border: 2px solid #555;
+}
+
+.dragon-hp-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), #ff6644);
+  transition: width 0.3s ease;
+  box-shadow: 0 0 8px var(--red);
+}
+
+.heart-projectile {
+  position: fixed;
+  pointer-events: none;
+  font-size: 1.5rem;
+  z-index: 999;
+  animation: shoot-heart 0.5s ease forwards;
+}
+
+@keyframes shoot-heart {
+  from { transform: scale(0); opacity: 1; }
+  to { transform: scale(3) translateY(-50px); opacity: 0; }
+}
+
+/* ===== ACHIEVEMENTS ===== */
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.achievement {
+  background: rgba(255,255,255,0.03);
+  border: 2px solid #333;
+  padding: 14px;
+  text-align: center;
+  transition: all 0.3s;
+  opacity: 0.4;
+}
+
+.achievement.unlocked {
+  opacity: 1;
+  border-color: var(--gold);
+  background: rgba(255, 215, 0, 0.1);
+  animation: achievement-pop 0.5s ease;
+}
+
+@keyframes achievement-pop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+.achievement-icon { font-size: 1.8rem; display: block; margin-bottom: 8px; }
+.achievement-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.4rem;
+  color: var(--gold);
+}
+
+/* ===== LOVE MESSAGES ===== */
+.messages-carousel {
+  text-align: center;
+  padding: 20px;
+}
+
+.love-msg {
+  font-size: clamp(1rem, 3vw, 1.4rem);
+  color: var(--white);
+  font-weight: 700;
+  direction: rtl;
+  animation: msg-fade 4s infinite;
+  min-height: 40px;
+}
+
+@keyframes msg-fade {
+  0%, 20% { opacity: 1; }
+  25%, 75% { opacity: 0.7; }
+  80%, 100% { opacity: 1; }
+}
+
+/* ===== FINAL MESSAGE ===== */
+.final-section {
+  text-align: center;
+  padding: 60px 20px;
+  background: radial-gradient(ellipse at center, rgba(230,57,70,0.2) 0%, transparent 70%);
+}
+
+.final-msg {
+  font-size: clamp(1.1rem, 3vw, 1.6rem);
+  color: var(--white);
+  direction: rtl;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.signature {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.6rem;
+  color: var(--pink);
+  margin-top: 20px;
+}
+
+/* ===== SECRET ENDING ===== */
+#secret-ending {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.97);
+  z-index: 9998;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 20px;
+}
+
+.secret-msg {
+  font-size: clamp(1rem, 3vw, 1.5rem);
+  color: var(--white);
+  direction: rtl;
+  line-height: 2;
+  max-width: 600px;
+  animation: typewriter-appear 3s ease;
+}
+
+@keyframes typewriter-appear {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== BOTTOM NAV ===== */
+#bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 100;
+  background: rgba(0,0,0,0.9);
+  border-top: 3px solid var(--red);
+  display: flex;
+  overflow-x: auto;
+  gap: 0;
+}
+
+.nav-btn {
+  flex: 1;
+  min-width: 60px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.35rem;
+  color: #888;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px 4px;
+  text-align: center;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  border-top: 3px solid transparent;
+}
+
+.nav-btn:hover, .nav-btn.active {
+  color: var(--red);
+  border-top-color: var(--red);
+  background: rgba(230,57,70,0.1);
+}
+
+.nav-btn .nav-icon { font-size: 1.2rem; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #111; }
+::-webkit-scrollbar-thumb { background: var(--red); }
+
+/* ===== ANIMATIONS ===== */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes sparkle {
+  0% { transform: scale(0) rotate(0deg); opacity: 1; }
+  100% { transform: scale(1.5) rotate(360deg); opacity: 0; }
+}
+
+.sparkle-effect {
+  position: fixed;
+  pointer-events: none;
+  font-size: 1rem;
+  z-index: 999;
+  animation: sparkle 0.8s ease forwards;
+}
+
+/* ===== NOTIFICATION ===== */
+.notification {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.95);
+  border: 2px solid var(--gold);
+  padding: 12px 20px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: var(--gold);
+  z-index: 500;
+  animation: notif-slide 3s ease forwards;
+  text-align: center;
+  max-width: 90vw;
+}
+
+@keyframes notif-slide {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+  15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.open { display: flex; }
+
+.modal-box {
+  background: #1a1a1a;
+  border: 3px solid var(--red);
+  max-width: 500px;
+  width: 100%;
+  padding: 24px;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.7rem;
+  color: var(--red);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-close {
+  background: none; border: none; color: #888;
+  cursor: pointer; font-size: 1.2rem;
+  transition: color 0.2s;
+}
+.modal-close:hover { color: var(--red); }
+
+.modal-body { color: #ddd; line-height: 1.8; direction: rtl; text-align: center; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-section {
+  background: rgba(0,0,0,0.5);
+  border: 2px solid #333;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.progress-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.5rem;
+  color: var(--gold);
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.progress-bar-bg {
+  height: 16px;
+  background: #111;
+  border: 2px solid #444;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--red), var(--pink));
+  transition: width 0.8s ease;
+  box-shadow: 0 0 8px var(--red);
+}
+
+/* ===== LANG SWITCHER ===== */
+.lang-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.4rem;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid #555;
+  color: #aaa;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.lang-btn:hover { color: var(--white); border-color: var(--white); }
+
+/* Mobile adjustments */
+@media (max-width: 480px) {
+  .chests-grid { grid-template-columns: repeat(2, 1fr); }
+  .rose-grid { grid-template-columns: repeat(2, 1fr); }
+  .achievements-grid { grid-template-columns: repeat(2, 1fr); }
+  .hud { gap: 6px; padding: 6px 10px; }
+  .bottom-nav .nav-btn { font-size: 0.3rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Hearts Background -->
+<div class="hearts-container" id="hearts-container"></div>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <div class="mc-logo">❤️ MawjCraft ❤️</div>
+  <div class="mc-subtitle">A Survival Adventure By Aloli For Mawj</div>
+  <div class="loading-bar-wrap">
+    <div class="loading-bar" id="loading-bar"></div>
+  </div>
+  <div class="loading-msg" id="loading-msg">Generating World...</div>
+  <button class="enter-btn pixel" id="enter-btn" onclick="enterWorld()">► ENTER WORLD ◄</button>
+</div>
+
+<!-- SECRET ENDING -->
+<div id="secret-ending" style="display:none;">
+  <div style="font-size:4rem;margin-bottom:30px;">🌹✨❤️✨🌹</div>
+  <div class="secret-msg">يا موجة... ربما كانت هذه مجرد لعبة...<br>لكن مشاعري تجاهج حقيقية<br>أكثر من أي شيء آخر ❤️</div>
+  <div style="margin-top:40px;font-family:'Press Start 2P',monospace;font-size:0.6rem;color:#888;">Made With Love By علولي ❤️</div>
+  <button class="mc-btn red" style="margin-top:30px;" onclick="document.getElementById('secret-ending').style.display='none'">← BACK</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-title">
+      <span id="modal-title-text">📦 رسالة</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- MAIN GAME SCREEN -->
+<div id="game-screen">
+
+  <!-- Stars Background -->
+  <div class="sky-bg" id="sky-bg"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-title">❤️ MawjCraft</div>
+    <div class="hud-stat">
+      <span>HP:</span>
+      <div class="health-bar" id="health-bar">
+        <span class="heart-icon">❤️</span>
+        <span class="heart-icon">❤️</span>
+        <span class="heart-icon">❤️</span>
+        <span class="heart-icon">❤️</span>
+        <span class="heart-icon">❤️</span>
+      </div>
+    </div>
+    <div class="hud-stat">
+      <span>XP:</span>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar" id="xp-bar" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="hud-stat" id="quest-count">QUESTS: 0/9</div>
+    <button class="lang-btn" onclick="toggleLang()">EN/AR</button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main-content">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section" id="sec-home">
+      <div class="hero-title">❤️ The Quest For Mawj ❤️</div>
+      <div class="hero-sub">MawjCraft — A Survival Romance Adventure</div>
+
+      <!-- Characters -->
+      <div class="characters-display">
+        <!-- ALI Character (Minecraft SVG) -->
+        <div class="character-wrap">
+          <div class="mc-character" style="animation-delay:0s;">
+            <svg width="80" height="120" viewBox="0 0 16 24" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated;width:80px;height:120px;">
+              <!-- Head -->
+              <rect x="4" y="0" width="8" height="8" fill="#D4956A"/>
+              <!-- Hair -->
+              <rect x="4" y="0" width="8" height="2" fill="#1a1a1a"/>
+              <rect x="4" y="1" width="3" height="1" fill="#1a1a1a"/>
+              <rect x="9" y="1" width="3" height="1" fill="#1a1a1a"/>
+              <!-- Eyes -->
+              <rect x="5" y="3" width="2" height="2" fill="#2a1a0a"/>
+              <rect x="9" y="3" width="2" height="2" fill="#2a1a0a"/>
+              <!-- Stubble -->
+              <rect x="5" y="6" width="1" height="1" fill="#8B6040" opacity="0.6"/>
+              <rect x="7" y="6" width="2" height="1" fill="#8B6040" opacity="0.6"/>
+              <rect x="10" y="6" width="1" height="1" fill="#8B6040" opacity="0.6"/>
+              <!-- Body (black hoodie) -->
+              <rect x="3" y="8" width="10" height="8" fill="#1a1a1a"/>
+              <!-- Hood detail -->
+              <rect x="4" y="8" width="8" height="1" fill="#2a2a2a"/>
+              <!-- Arms -->
+              <rect x="1" y="8" width="2" height="7" fill="#1a1a1a"/>
+              <rect x="13" y="8" width="2" height="7" fill="#1a1a1a"/>
+              <!-- Hands -->
+              <rect x="1" y="14" width="2" height="2" fill="#D4956A"/>
+              <rect x="13" y="14" width="2" height="2" fill="#D4956A"/>
+              <!-- Pants -->
+              <rect x="3" y="16" width="4" height="8" fill="#2d2d2d"/>
+              <rect x="9" y="16" width="4" height="8" fill="#2d2d2d"/>
+            </svg>
+          </div>
+          <div class="character-name-tag">علي 🎮</div>
+        </div>
+
+        <!-- MOCHI Cat -->
+        <div class="character-wrap" id="mochi-wrap">
+          <div class="cat-bubble" id="cat-bubble">مياو... علولي يحبج ❤️</div>
+          <div class="cat-character">
+            <svg width="60" height="60" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated;width:60px;height:60px;">
+              <!-- Body -->
+              <rect x="2" y="4" width="8" height="6" fill="#FFB7D5"/>
+              <!-- Head -->
+              <rect x="3" y="1" width="6" height="5" fill="#FFB7D5"/>
+              <!-- Ears -->
+              <rect x="2" y="0" width="2" height="2" fill="#FFB7D5"/>
+              <rect x="8" y="0" width="2" height="2" fill="#FFB7D5"/>
+              <rect x="3" y="0" width="1" height="1" fill="#FF85A2"/>
+              <rect x="8" y="0" width="1" height="1" fill="#FF85A2"/>
+              <!-- Eyes -->
+              <rect x="4" y="3" width="1" height="1" fill="#333"/>
+              <rect x="7" y="3" width="1" height="1" fill="#333"/>
+              <!-- Nose -->
+              <rect x="5" y="4" width="2" height="1" fill="#FF85A2"/>
+              <!-- Tail -->
+              <rect x="10" y="6" width="2" height="1" fill="#FFB7D5"/>
+              <rect x="11" y="5" width="1" height="1" fill="#FFB7D5"/>
+            </svg>
+          </div>
+          <div class="character-name-tag">Mochi 🐱</div>
+        </div>
+
+        <!-- MAWJ Character -->
+        <div class="character-wrap">
+          <div class="mc-character" style="animation-delay:0.5s;">
+            <svg width="80" height="120" viewBox="0 0 16 24" xmlns="http://www.w3.org/2000/svg" style="image-rendering:pixelated;width:80px;height:120px;">
+              <!-- Hijab (black) -->
+              <rect x="3" y="0" width="10" height="9" fill="#1a1a1a"/>
+              <!-- Face -->
+              <rect x="4" y="2" width="8" height="6" fill="#F5D5C8"/>
+              <!-- Eyes -->
+              <rect x="5" y="4" width="2" height="2" fill="#2a1a0a"/>
+              <rect x="9" y="4" width="2" height="2" fill="#2a1a0a"/>
+              <!-- Cheeks -->
+              <rect x="5" y="6" width="2" height="1" fill="#FFB7B7" opacity="0.6"/>
+              <rect x="9" y="6" width="2" height="1" fill="#FFB7B7" opacity="0.6"/>
+              <!-- Smile -->
+              <rect x="7" y="7" width="2" height="1" fill="#CC8866"/>
+              <!-- Body (red/pink cute) -->
+              <rect x="3" y="8" width="10" height="8" fill="#E63946"/>
+              <!-- Pink heart on shirt -->
+              <rect x="7" y="10" width="2" height="2" fill="#FF85A2"/>
+              <!-- Hijab body cover -->
+              <rect x="3" y="8" width="10" height="2" fill="#1a1a1a"/>
+              <!-- Arms -->
+              <rect x="1" y="8" width="2" height="7" fill="#E63946"/>
+              <rect x="13" y="8" width="2" height="7" fill="#E63946"/>
+              <!-- Hands -->
+              <rect x="1" y="14" width="2" height="2" fill="#F5D5C8"/>
+              <rect x="13" y="14" width="2" height="2" fill="#F5D5C8"/>
+              <!-- Skirt/Pants white -->
+              <rect x="3" y="16" width="10" height="8" fill="#ffffff"/>
+              <!-- Pink trim -->
+              <rect x="3" y="16" width="10" height="1" fill="#FF85A2"/>
+            </svg>
+          </div>
+          <div class="character-name-tag">موجة ❤️</div>
+        </div>
+      </div>
+
+      <!-- Love Phrase -->
+      <div class="messages-carousel" id="love-messages">
+        <div class="love-msg" id="current-msg">أحبج يا موجة ❤️</div>
+      </div>
+
+      <!-- Progress Overview -->
+      <div class="progress-section" style="max-width:600px;margin:20px auto;">
+        <div class="progress-label">
+          <span>QUEST PROGRESS</span>
+          <span id="progress-text">0%</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="main-progress" style="width:0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIMELINE SECTION -->
+    <section class="section" id="sec-timeline" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">📅 قصتنا</div>
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-date">03 يونيو 2026 — 03:35 ص</div>
+            <div class="timeline-title">✨ أول إيموجي</div>
+            <div class="timeline-desc">اللحظة التي أرسلت فيها موجة أول إيموجي وبدأت قصة جميلة ❤️</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-date">03 يونيو 2026</div>
+            <div class="timeline-title">💬 أول محادثة طويلة</div>
+            <div class="timeline-desc">أول محادثة طويلة بين علولي وموجة، تعرفنا على بعض أكثر وأكثر</div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-date">20 يونيو 2026</div>
+            <div class="timeline-title">❤️ يوم الاعتراف</div>
+            <div class="timeline-desc">اليوم الذي اعترفنا فيه بحبنا لبعض — أجمل يوم في حياتنا 🌹</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 1: CAT -->
+    <section class="section" id="sec-quests" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">⚔️ المهام</div>
+        <div class="quest-list" id="quest-list">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 2: ROSES -->
+    <section class="section" id="sec-roses" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">🌹 Rose Collection Quest</div>
+        <p style="text-align:center;color:#aaa;margin-bottom:16px;font-size:0.85rem;">اضغطي على كل وردة لجمعها — <span id="rose-count">0</span>/10 🌹</p>
+        <div class="rose-grid" id="rose-grid"></div>
+      </div>
+    </section>
+
+    <!-- QUEST 3: CLOCK -->
+    <section class="section" id="sec-clock" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">⏰ Memory Clock — 03:35 AM</div>
+        <div class="clock-wrap">
+          <div class="clock-display" id="clock-display">12:00</div>
+          <div class="pixel-clock" id="pixel-clock">
+            <div class="clock-hand hour-hand" id="hour-hand" style="transform:rotate(0deg);"></div>
+            <div class="clock-hand minute-hand" id="minute-hand" style="transform:rotate(0deg);"></div>
+            <div class="clock-center"></div>
+          </div>
+          <div class="clock-controls">
+            <button class="mc-btn" onclick="adjustClock(-1, 'hour')">◀ ساعة</button>
+            <button class="mc-btn" onclick="adjustClock(1, 'hour')">ساعة ▶</button>
+            <button class="mc-btn" onclick="adjustClock(-5, 'minute')">◀ دقيقة</button>
+            <button class="mc-btn" onclick="adjustClock(5, 'minute')">دقيقة ▶</button>
+          </div>
+          <button class="mc-btn green" onclick="checkClock()">✓ تأكيد الوقت</button>
+          <div id="clock-msg" style="font-family:'Press Start 2P',monospace;font-size:0.5rem;color:var(--pink);text-align:center;min-height:20px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 4: CHESTS -->
+    <section class="section" id="sec-chests" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">📦 صناديق الذكريات</div>
+        <div class="chests-grid" id="chests-grid"></div>
+      </div>
+    </section>
+
+    <!-- QUEST 5: SHRINE -->
+    <section class="section" id="sec-shrine" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">🕌 دعاء القلب</div>
+        <div class="shrine">
+          <div class="shrine-glow"></div>
+          <div style="font-size:3rem;margin-bottom:20px;">🤍</div>
+          <div class="shrine-text">اللهم احفظ موجة وأسعد قلبها ووفقها<br>واجمعني بها على خير<br>واجعلني سبباً في سعادتها<br>كما جعلتها سبباً في سعادتي ❤️</div>
+          <button class="mc-btn red" style="margin-top:20px;" onclick="completeShrine()">🤲 آمين</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 6: PORTALS -->
+    <section class="section" id="sec-portals" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">🌀 بوابات المستقبل</div>
+        <div class="portals-grid">
+          <div class="portal" onclick="openPortal('مكة المكرمة','🕋','زيارة مكة المكرمة معاً... نصلي جنب بعض ونطوف بالبيت الحرام ❤️')">
+            <span class="portal-emoji">🕋</span>
+            <div class="portal-name">مكة المكرمة</div>
+            <div class="portal-dream">زيارة مكة معاً</div>
+          </div>
+          <div class="portal" onclick="openPortal('إيطاليا','🇮🇹','السفر لإيطاليا معاً واستكشاف العالم... نتمشى بشوارع روما ❤️')">
+            <span class="portal-emoji">🇮🇹</span>
+            <div class="portal-name">إيطاليا</div>
+            <div class="portal-dream">السفر واستكشاف العالم</div>
+          </div>
+          <div class="portal" onclick="openPortal('بيتنا','🏡','نبني بيتنا الصغير ونبدأ حياتنا الجميلة... نحن وأطفالنا ❤️')">
+            <span class="portal-emoji">🏡</span>
+            <div class="portal-name">بيتنا</div>
+            <div class="portal-dream">نبني بيتنا معاً</div>
+          </div>
+          <div class="portal" onclick="openPortal('مستقبلنا','⭐','نحقق أحلامنا معاً ونطور أنفسنا ونكمل بعض... للأبد ❤️')">
+            <span class="portal-emoji">⭐</span>
+            <div class="portal-name">مستقبلنا</div>
+            <div class="portal-dream">نحقق أحلامنا معاً</div>
+          </div>
+        </div>
+        <button class="mc-btn green" style="margin-top:20px;display:block;margin-inline:auto;" onclick="completePortals()">✓ اكتشفت البوابات</button>
+      </div>
+    </section>
+
+    <!-- QUEST 7: BIRTHDAY -->
+    <section class="section" id="sec-birthday" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">🎂 عيد ميلاد موجة</div>
+        <div class="countdown-wrap">
+          <div class="countdown-title">🎂 عيد ميلاد موجة — 21 أغسطس 2026 🎂</div>
+          <div class="countdown-grid">
+            <div class="countdown-unit">
+              <span class="countdown-num" id="cd-days">--</span>
+              <span class="countdown-label">DAYS</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-num" id="cd-hours">--</span>
+              <span class="countdown-label">HOURS</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-num" id="cd-mins">--</span>
+              <span class="countdown-label">MINS</span>
+            </div>
+            <div class="countdown-unit">
+              <span class="countdown-num" id="cd-secs">--</span>
+              <span class="countdown-label">SECS</span>
+            </div>
+          </div>
+          <p style="margin-top:20px;color:var(--pink);font-size:0.9rem;direction:rtl;">كل عيد ميلاد وأنتِ بخير يا موجتي ❤️</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEST 9: DRAGON -->
+    <section class="section" id="sec-dragon" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">🐉 Distance Dragon</div>
+        <div class="dragon-arena">
+          <div style="font-family:'Press Start 2P',monospace;font-size:0.5rem;color:var(--pink);text-align:center;direction:rtl;">اضغطي على التنين لهزمه بالحب! 💕</div>
+          <div class="dragon-hp-wrap">
+            <div class="dragon-hp-label">Distance Dragon HP: <span id="dragon-hp-num">100</span></div>
+            <div class="dragon-hp-bar-bg">
+              <div class="dragon-hp-bar" id="dragon-hp-bar" style="width:100%"></div>
+            </div>
+          </div>
+          <div class="dragon-emoji" id="dragon" onclick="attackDragon()">🐉</div>
+          <div id="dragon-msg" style="font-family:'Press Start 2P',monospace;font-size:0.5rem;color:var(--pink);min-height:20px;text-align:center;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACHIEVEMENTS -->
+    <section class="section" id="sec-achievements" style="display:none;">
+      <div class="mc-panel">
+        <div class="section-title">🏆 الإنجازات</div>
+        <div class="achievements-grid" id="achievements-grid"></div>
+      </div>
+    </section>
+
+    <!-- FINAL MESSAGE -->
+    <section class="final-section" id="sec-final" style="display:none;">
+      <div style="font-size:4rem;margin-bottom:20px;">❤️🌹❤️</div>
+      <div class="final-msg">حبيبتي موجة،<br>أحبج وأعشقج،<br>وانتي تكمليني ❤️</div>
+      <div class="final-msg" style="font-size:1rem;color:var(--pink);">
+        وجودج بحياتي نعمة،<br>لو عاد الزمن لاخترتج ألف مرة ❤️
+      </div>
+      <div class="signature">Made With Love By علولي ❤️</div>
+    </section>
+
+  </div><!-- end main-content -->
+
+  <!-- BOTTOM NAV -->
+  <div id="bottom-nav">
+    <button class="nav-btn active" onclick="showSection('home')" id="nav-home">
+      <span class="nav-icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('timeline')" id="nav-timeline">
+      <span class="nav-icon">📅</span>
+      <span>قصتنا</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('quests')" id="nav-quests">
+      <span class="nav-icon">⚔️</span>
+      <span>Quests</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('roses')" id="nav-roses">
+      <span class="nav-icon">🌹</span>
+      <span>Roses</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('clock')" id="nav-clock">
+      <span class="nav-icon">⏰</span>
+      <span>Clock</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('chests')" id="nav-chests">
+      <span class="nav-icon">📦</span>
+      <span>Chests</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('shrine')" id="nav-shrine">
+      <span class="nav-icon">🤍</span>
+      <span>Prayer</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('portals')" id="nav-portals">
+      <span class="nav-icon">🌀</span>
+      <span>Portals</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('birthday')" id="nav-birthday">
+      <span class="nav-icon">🎂</span>
+      <span>Birthday</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('dragon')" id="nav-dragon">
+      <span class="nav-icon">🐉</span>
+      <span>Dragon</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('achievements')" id="nav-achievements">
+      <span class="nav-icon">🏆</span>
+      <span>Achiev.</span>
+    </button>
+    <button class="nav-btn" onclick="showSection('final')" id="nav-final">
+      <span class="nav-icon">❤️</span>
+      <span>Final</span>
+    </button>
+  </div>
+
+</div><!-- end game-screen -->
+
+<script>
+// ===== STATE =====
+const state = {
+  lang: 'ar',
+  clockHour: 12,
+  clockMinute: 0,
+  dragonHP: 100,
+  rosesCollected: new Set(),
+  chestsOpened: new Set(),
+  questsCompleted: new Set(),
+  achievements: new Set(),
+  catMsgIdx: 0,
+  msgIdx: 0,
+  currentSection: 'home',
+};
+
+const ACHIEVEMENTS_DATA = [
+  { id: 'cat', icon: '🐱', name: 'Found The Cat' },
+  { id: 'roses', icon: '🌹', name: 'Rose Gardener' },
+  { id: 'clock', icon: '⏰', name: 'Time Keeper' },
+  { id: 'chests', icon: '📦', name: 'Memory Hunter' },
+  { id: 'prayer', icon: '🤍', name: 'Prayer Done' },
+  { id: 'portals', icon: '🌀', name: 'Time Traveler' },
+  { id: 'birthday', icon: '🎂', name: 'B-Day Ready' },
+  { id: 'dragon', icon: '🐉', name: 'Dragon Slayer' },
+];
+
+const QUESTS = [
+  { id: 'cat', icon: '🐱', name: 'مهمة 1: القطة الوردية', sec: 'home' },
+  { id: 'roses', icon: '🌹', name: 'مهمة 2: جمع الورود', sec: 'roses' },
+  { id: 'clock', icon: '⏰', name: 'مهمة 3: ساعة الذاكرة', sec: 'clock' },
+  { id: 'chests', icon: '📦', name: 'مهمة 4: صناديق الذكريات', sec: 'chests' },
+  { id: 'prayer', icon: '🤍', name: 'مهمة 5: ضريح الدعاء', sec: 'shrine' },
+  { id: 'portals', icon: '🌀', name: 'مهمة 6: بوابات المستقبل', sec: 'portals' },
+  { id: 'birthday', icon: '🎂', name: 'مهمة 7: برج عيد الميلاد', sec: 'birthday' },
+  { id: 'dragon', icon: '🐉', name: 'مهمة 9: تنين البعد', sec: 'dragon' },
+];
+
+const ROSES = [
+  'ضحكتج','عيونج','صوتج','اهتمامج','احترامج',
+  'تفهمج','حبج إلي','طريقة كلامج','مراعاتج لمشاعري','وجودج بحياتي'
+];
+
+const MEMORIES = [
+  { label: 'التعارف', content: 'تعرفنا عبر إنستغرام... بداية قصة لم نتوقعها ❤️' },
+  { label: 'أول إيموجي', content: 'أول إيموجي من موجة الساعة 3:35 صباحاً... هنا بدأ كل شيء ✨' },
+  { label: 'أول محادثة', content: 'أول محادثة طويلة... تكلمنا وتكلمنا وما انتهينا 💬❤️' },
+  { label: 'يوم الاعتراف', content: 'يوم 20 يونيو... اعترفنا بحبنا لبعض 💕' },
+  { label: 'أول دعاء', content: 'دعيتلنة بالصلاة... أجمل شيء تقوليه لي 🤍' },
+];
+
+const LOVE_MSGS = [
+  'أحبج يا موجة ❤️',
+  'دعيتلنة بالصلاة 🤍',
+  'وجودج بحياتي نعمة ❤️',
+  'لو عاد الزمن لاخترتج ألف مرة ❤️',
+  'أحبج أكثر مما تعرفين ❤️',
+];
+
+const CAT_MSGS = [
+  'مياو... علولي يحبج ❤️',
+  'مياو... هناك وردة مخفية 🌹',
+  'مياو... لا تنسين تفتحين الصندوق التالي 🐱',
+  'مياو... هناك مفاجأة بانتظارج ❤️',
+];
+
+// ===== LOADING =====
+function startLoading() {
+  const msgs = ['Generating World...','Loading Chunks...','Preparing Adventure...','Welcome Mawj ❤️'];
+  let progress = 0;
+  let msgI = 0;
+  const bar = document.getElementById('loading-bar');
+  const msg = document.getElementById('loading-msg');
+  
+  const interval = setInterval(() => {
+    progress += Math.random() * 18 + 5;
+    if (progress >= 100) { progress = 100; clearInterval(interval); }
+    bar.style.width = progress + '%';
+    msgI = Math.min(Math.floor(progress / 25), 3);
+    msg.textContent = msgs[msgI];
+    if (progress >= 100) {
+      setTimeout(() => {
+        document.getElementById('enter-btn').style.display = 'block';
+      }, 500);
+    }
+  }, 300);
+}
+
+function enterWorld() {
+  document.getElementById('loading-screen').style.opacity = '0';
+  setTimeout(() => {
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('game-screen').style.display = 'block';
+    initGame();
+  }, 800);
+}
+
+// ===== INIT =====
+function initGame() {
+  createStars();
+  createHearts();
+  renderQuests();
+  renderRoses();
+  renderChests();
+  renderAchievements();
+  startCountdown();
+  startLoveMsgs();
+  startCatMsgs();
+  loadProgress();
+  // Cat quest: auto-complete when on home
+  setTimeout(() => {
+    if (!state.questsCompleted.has('cat')) {
+      completeQuest('cat');
+      showNotification('🐱 وجدتِ موتشي! مهمة 1 مكتملة ✓');
+    }
+  }, 3000);
+}
+
+// ===== STARS =====
+function createStars() {
+  const sky = document.getElementById('sky-bg');
+  for (let i = 0; i < 100; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    s.style.cssText = `
+      left:${Math.random()*100}%;
+      top:${Math.random()*60}%;
+      width:${Math.random()*3+1}px;
+      height:${Math.random()*3+1}px;
+      animation-delay:${Math.random()*3}s;
+      animation-duration:${Math.random()*2+1}s;
+    `;
+    sky.appendChild(s);
+  }
+}
+
+// ===== FLOATING HEARTS =====
+function createHearts() {
+  const container = document.getElementById('hearts-container');
+  const emojis = ['❤️','🌹','💕','✨','💖','🌸'];
+  for (let i = 0; i < 12; i++) {
+    const h = document.createElement('div');
+    h.className = 'floating-heart';
+    h.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    h.style.cssText = `
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*8+6}s;
+      animation-delay:${Math.random()*8}s;
+      font-size:${Math.random()*1+0.8}rem;
+    `;
+    container.appendChild(h);
+  }
+}
+
+// ===== SECTION NAVIGATION =====
+function showSection(name) {
+  const sections = ['home','timeline','quests','roses','clock','chests','shrine','portals','birthday','dragon','achievements','final'];
+  sections.forEach(s => {
+    const el = document.getElementById('sec-' + s);
+    if (el) el.style.display = 'none';
+    const btn = document.getElementById('nav-' + s);
+    if (btn) btn.classList.remove('active');
+  });
+  const target = document.getElementById('sec-' + name);
+  if (target) target.style.display = 'block';
+  const btn = document.getElementById('nav-' + name);
+  if (btn) btn.classList.add('active');
+  state.currentSection = name;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Birthday: mark visited
+  if (name === 'birthday' && !state.questsCompleted.has('birthday')) {
+    setTimeout(() => {
+      completeQuest('birthday');
+      showNotification('🎂 زرتِ برج عيد الميلاد! مهمة 7 مكتملة ✓');
+    }, 2000);
+  }
+}
+
+// ===== QUESTS =====
+function renderQuests() {
+  const list = document.getElementById('quest-list');
+  list.innerHTML = QUESTS.map(q => `
+    <div class="quest-item ${state.questsCompleted.has(q.id) ? 'completed' : ''}" id="qi-${q.id}" onclick="showSection('${q.sec}')">
+      <span class="quest-icon">${q.icon}</span>
+      <span class="quest-name">${q.name}</span>
+      <span class="quest-status">${state.questsCompleted.has(q.id) ? '✓' : '▶'}</span>
+    </div>
+  `).join('');
+}
+
+function completeQuest(id) {
+  if (state.questsCompleted.has(id)) return;
+  state.questsCompleted.add(id);
+  unlockAchievement(id);
+  updateProgress();
+  renderQuests();
+  saveProgress();
+}
+
+function updateProgress() {
+  const pct = Math.round((state.questsCompleted.size / QUESTS.length) * 100);
+  document.getElementById('main-progress').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = pct + '%';
+  document.getElementById('quest-count').textContent = `QUESTS: ${state.questsCompleted.size}/${QUESTS.length}`;
+  const xp = Math.min(100, (state.questsCompleted.size / QUESTS.length) * 100);
+  document.getElementById('xp-bar').style.width = xp + '%';
+  if (state.questsCompleted.size >= QUESTS.length) {
+    setTimeout(showSecretEnding, 3000);
+  }
+}
+
+// ===== ROSES =====
+function renderRoses() {
+  const grid = document.getElementById('rose-grid');
+  grid.innerHTML = ROSES.map((r, i) => `
+    <div class="rose-card ${state.rosesCollected.has(i) ? 'collected' : ''}" id="rose-${i}" onclick="collectRose(${i})">
+      <span class="rose-emoji">${state.rosesCollected.has(i) ? '🌹' : '🌱'}</span>
+      <div class="rose-text">${r}</div>
+    </div>
+  `).join('');
+  document.getElementById('rose-count').textContent = state.rosesCollected.size;
+}
+
+function collectRose(i) {
+  if (state.rosesCollected.has(i)) return;
+  state.rosesCollected.add(i);
+  spawnSparkle();
+  renderRoses();
+  if (state.rosesCollected.size >= 10) {
+    completeQuest('roses');
+    showNotification('🌹 جمعتِ جميع الورود! مهمة 2 مكتملة ✓');
+  }
+}
+
+// ===== CLOCK =====
+function adjustClock(val, type) {
+  if (type === 'hour') {
+    state.clockHour = ((state.clockHour + val + 24) % 24);
+  } else {
+    state.clockMinute = ((state.clockMinute + val + 60) % 60);
+  }
+  updateClockDisplay();
+}
+
+function updateClockDisplay() {
+  const h = state.clockHour;
+  const m = state.clockMinute;
+  const ampm = h < 12 ? 'AM' : 'PM';
+  const displayH = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  document.getElementById('clock-display').textContent =
+    `${String(displayH).padStart(2,'0')}:${String(m).padStart(2,'0')} ${ampm}`;
+  const hourDeg = (h % 12) * 30 + m * 0.5;
+  const minDeg = m * 6;
+  document.getElementById('hour-hand').style.transform = `rotate(${hourDeg}deg)`;
+  document.getElementById('minute-hand').style.transform = `rotate(${minDeg}deg)`;
+}
+
+function checkClock() {
+  const msgEl = document.getElementById('clock-msg');
+  if (state.clockHour === 3 && state.clockMinute === 35) {
+    msgEl.style.color = 'var(--mc-green)';
+    msgEl.textContent = '✓ هنا بدأت الحكاية... بإيموجي بسيط غيّر كل شيء ❤️';
+    completeQuest('clock');
+    showNotification('⏰ حللتِ لغز الساعة! مهمة 3 مكتملة ✓');
+  } else {
+    msgEl.style.color = 'var(--red)';
+    msgEl.textContent = '✗ حاولي تعيينين الوقت على 03:35 AM';
+  }
+}
+
+// ===== CHESTS =====
+function renderChests() {
+  const grid = document.getElementById('chests-grid');
+  grid.innerHTML = MEMORIES.map((m, i) => `
+    <div class="chest ${state.chestsOpened.has(i) ? 'opened' : ''}" id="chest-${i}" onclick="openChest(${i})">
+      <span class="chest-lid">${state.chestsOpened.has(i) ? '📭' : '📦'}</span>
+      <div class="chest-label">${m.label}</div>
+      <div class="chest-content">${m.content}</div>
+    </div>
+  `).join('');
+}
+
+function openChest(i) {
+  if (state.chestsOpened.has(i)) return;
+  state.chestsOpened.add(i);
+  spawnSparkle();
+  renderChests();
+  if (state.chestsOpened.size >= MEMORIES.length) {
+    completeQuest('chests');
+    showNotification('📦 فتحتِ جميع الصناديق! مهمة 4 مكتملة ✓');
+  }
+}
+
+// ===== SHRINE =====
+function completeShrine() {
+  completeQuest('prayer');
+  showNotification('🤍 اللهم آمين... مهمة 5 مكتملة ✓');
+  spawnSparkle();
+  spawnSparkle();
+}
+
+// ===== PORTALS =====
+function openPortal(name, emoji, dream) {
+  openModal(`${emoji} ${name}`, dream);
+}
+
+function completePortals() {
+  completeQuest('portals');
+  showNotification('🌀 زرتِ جميع البوابات! مهمة 6 مكتملة ✓');
+}
+
+// ===== DRAGON =====
+function attackDragon() {
+  if (state.dragonHP <= 0) return;
+  state.dragonHP = Math.max(0, state.dragonHP - Math.floor(Math.random() * 8 + 5));
+  
+  // Shoot heart
+  const h = document.createElement('div');
+  h.className = 'heart-projectile';
+  h.textContent = '💕';
+  h.style.cssText = `left:${Math.random()*60+20}%;top:${Math.random()*30+30}%;`;
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 600);
+
+  document.getElementById('dragon-hp-num').textContent = state.dragonHP;
+  document.getElementById('dragon-hp-bar').style.width = state.dragonHP + '%';
+
+  if (state.dragonHP <= 0) {
+    document.getElementById('dragon').textContent = '💫';
+    document.getElementById('dragon-msg').textContent = 'لم أهزم التنين... هزمناه نحن ❤️';
+    completeQuest('dragon');
+    showNotification('🐉 هزمتِ تنين البعد! مهمة 9 مكتملة ✓');
+  }
+}
+
+// ===== ACHIEVEMENTS =====
+function renderAchievements() {
+  const grid = document.getElementById('achievements-grid');
+  grid.innerHTML = ACHIEVEMENTS_DATA.map(a => `
+    <div class="achievement ${state.achievements.has(a.id) ? 'unlocked' : ''}" id="ach-${a.id}">
+      <span class="achievement-icon">${a.icon}</span>
+      <div class="achievement-name">${a.name}</div>
+    </div>
+  `).join('');
+}
+
+function unlockAchievement(id) {
+  if (state.achievements.has(id)) return;
+  state.achievements.add(id);
+  renderAchievements();
+  showNotification(`🏆 إنجاز جديد: ${ACHIEVEMENTS_DATA.find(a=>a.id===id)?.name || id}`);
+}
+
+// ===== COUNTDOWN =====
+function startCountdown() {
+  function update() {
+    const target = new Date('2026-08-21T00:00:00');
+    const now = new Date();
+    const diff = target - now;
+    if (diff <= 0) {
+      document.getElementById('cd-days').textContent = '🎉';
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    document.getElementById('cd-days').textContent = String(d).padStart(2,'0');
+    document.getElementById('cd-hours').textContent = String(h).padStart(2,'0');
+    document.getElementById('cd-mins').textContent = String(m).padStart(2,'0');
+    document.getElementById('cd-secs').textContent = String(s).padStart(2,'0');
+  }
+  update();
+  setInterval(update, 1000);
+}
+
+// ===== LOVE MESSAGES =====
+function startLoveMsgs() {
+  setInterval(() => {
+    state.msgIdx = (state.msgIdx + 1) % LOVE_MSGS.length;
+    const el = document.getElementById('current-msg');
+    if (el) {
+      el.style.opacity = '0';
+      setTimeout(() => { el.textContent = LOVE_MSGS[state.msgIdx]; el.style.opacity = '1'; }, 300);
+    }
+  }, 4000);
+}
+
+// ===== CAT MESSAGES =====
+function startCatMsgs() {
+  setInterval(() => {
+    state.catMsgIdx = (state.catMsgIdx + 1) % CAT_MSGS.length;
+    const el = document.getElementById('cat-bubble');
+    if (el) {
+      el.style.opacity = '0';
+      setTimeout(() => { el.textContent = CAT_MSGS[state.catMsgIdx]; el.style.opacity = '1'; }, 300);
+    }
+  }, 5000);
+}
+
+// ===== HELPERS =====
+function showNotification(msg) {
+  const existing = document.querySelector('.notification');
+  if (existing) existing.remove();
+  const n = document.createElement('div');
+  n.className = 'notification';
+  n.textContent = msg;
+  document.body.appendChild(n);
+  setTimeout(() => n.remove(), 3000);
+}
+
+function spawnSparkle() {
+  const emojis = ['✨','💖','🌹','⭐','💕'];
+  const s = document.createElement('div');
+  s.className = 'sparkle-effect';
+  s.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+  s.style.cssText = `top:${Math.random()*60+20}%;left:${Math.random()*80+10}%;`;
+  document.body.appendChild(s);
+  setTimeout(() => s.remove(), 800);
+}
+
+function openModal(title, body) {
+  document.getElementById('modal-title-text').textContent = title;
+  document.getElementById('modal-body').innerHTML = `<p style="font-size:1.1rem;line-height:2;">${body}</p>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+function showSecretEnding() {
+  const el = document.getElementById('secret-ending');
+  el.style.display = 'flex';
+  // Fireworks
+  for (let i = 0; i < 20; i++) {
+    setTimeout(() => spawnSparkle(), i * 200);
+  }
+}
+
+function toggleLang() {
+  state.lang = state.lang === 'ar' ? 'en' : 'ar';
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+}
+
+// ===== SAVE/LOAD =====
+function saveProgress() {
+  try {
+    localStorage.setItem('mawjcraft', JSON.stringify({
+      quests: [...state.questsCompleted],
+      roses: [...state.rosesCollected],
+      chests: [...state.chestsOpened],
+      achievements: [...state.achievements],
+      dragonHP: state.dragonHP,
+    }));
+  } catch(e) {}
+}
+
+function loadProgress() {
+  try {
+    const saved = localStorage.getItem('mawjcraft');
+    if (!saved) return;
+    const d = JSON.parse(saved);
+    state.questsCompleted = new Set(d.quests || []);
+    state.rosesCollected = new Set(d.roses || []);
+    state.chestsOpened = new Set(d.chests || []);
+    state.achievements = new Set(d.achievements || []);
+    state.dragonHP = d.dragonHP ?? 100;
+    renderQuests();
+    renderRoses();
+    renderChests();
+    renderAchievements();
+    updateProgress();
+    document.getElementById('dragon-hp-num').textContent = state.dragonHP;
+    document.getElementById('dragon-hp-bar').style.width = state.dragonHP + '%';
+    if (state.dragonHP <= 0) document.getElementById('dragon').textContent = '💫';
+  } catch(e) {}
+}
+
+// ===== START =====
+startLoading();
+updateClockDisplay();
+</script>
+</body>
+</html>
